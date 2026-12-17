@@ -16,3 +16,12 @@ jobs:
       - run: npm ci
       - run: sh scripts/setup-verifier.sh
       - run: npm test
+      - name: Package contents (npm pack --dry-run)
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "const p=require('./pack.json')[0]; console.log(p.name+'@'+p.version+': '+p.entryCount+' files, '+p.size+' bytes packed'); for (const f of p.files) console.log(f.path)" | tee pack-files.txt
+          node -e "const p=require('./pack.json')[0]; const bad=p.files.map(f=>f.path).filter(x=>/^(test|src|scripts|demo|\.github)\/|\.venv|node_modules|\.env/.test(x)); if (bad.length) { console.error('unexpected files in package: '+bad.join(', ')); process.exit(1) }"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-pack-file-list
+          path: pack-files.txt
