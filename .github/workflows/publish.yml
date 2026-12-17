@@ -48,7 +48,8 @@ jobs:
           v="$(node -p "require('./package.json').version")"
           test "v$v" = "$GITHUB_REF_NAME" || { echo "package.json $v does not match tag $GITHUB_REF_NAME"; exit 1; }
       - name: Package is publishable
-        run: node -e "const p=require('./package.json'); if (p.private) { console.error('package.json has private: true'); process.exit(1) }"
+        run: |
+          node -e "if (require('./package.json').private) { console.error('package.json is marked private'); process.exit(1) }"
       - run: npm ci
       - run: sh scripts/setup-verifier.sh
       - run: npm test
