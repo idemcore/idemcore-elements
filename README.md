@@ -142,9 +142,10 @@ python3 -m http.server         # then open /demo/ (preview page, not deployed)
 
 ## Releasing
 
-Releases go through `.github/workflows/publish.yml` with npm trusted publishing (OIDC, no stored token):
-publish a GitHub release tagged `v<version>` matching `package.json`, or run the workflow by hand (dry run by
-default). Provenance attestations are added when the repository is public.
+Push a tag `v<version>` that matches `package.json` (for example `v0.1.0`). `.github/workflows/publish.yml` then runs
+the tests and `npm pack --dry-run`, and publishes with npm provenance through OIDC (GitHub environment `npm`).
+Provenance needs a public repository; while the repository is private the workflow stops before publishing.
+A manual run of the workflow is a dry run by default.
 
 ## Tiếng Việt
 

@@ -3,7 +3,7 @@
 Ba thành phần giao diện cho biên nhận Idemcore, dạng custom element chuẩn web: chạy với mọi framework (React, Vue,
 Svelte, Angular) hoặc không cần framework, qua thẻ script hoặc npm, có kiểu TypeScript.
 
-> Trạng thái: 0.1.0, đã chuẩn bị phát hành npm qua workflow publish (trusted publishing).
+> Trạng thái: 0.1.0. Phát hành npm khi đẩy tag `v*`, kèm npm provenance qua OIDC (workflow publish).
 
 ## Hiển thị gì
 

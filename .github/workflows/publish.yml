@@ -1,16 +1,21 @@
 name: publish
 
-# Publishes @idemcore/elements to npm with trusted publishing (OIDC, no stored token).
-# npm trusted publisher to configure on npmjs.com for @idemcore/elements:
-#   GitHub Actions, organization "idemcore", repository "idemcore-elements", workflow "publish.yml", environment "npm".
-# Requires npm CLI >= 11.5.1 and Node >= 22.14 (Node 24 below ships a recent npm).
-# Provenance: npm creates a provenance attestation (Sigstore) for trusted publishing from a PUBLIC repository.
-# While this repository is private, npm does not accept provenance, so the --provenance flag is added
-# when the repository is public (see the "publish" step).
+# Publishes @idemcore/elements to npm when a v* tag is pushed, with npm provenance (Sigstore attestation
+# that links the version to this repository, the commit and this workflow run), through OIDC.
+#
+# npm side (configured on npmjs.com by the package owner):
+#   trusted publisher: GitHub Actions, organization "idemcore", repository "idemcore-elements",
+#   workflow "publish.yml", environment "npm".
+# Requirements: npm CLI >= 11.5.1 and Node >= 22.14 (Node 24 below ships a recent npm).
+# Provenance needs a PUBLIC source repository; npm rejects provenance from a private one. This workflow
+# fails closed in that case instead of publishing without provenance.
+# Initial version: npm cannot configure a trusted publisher for a package that does not exist yet. For that one
+# publish, an owner may add a short-lived granular token as the secret NPM_TOKEN on the "npm" environment;
+# the publish step uses it when present (provenance still applies), and OIDC otherwise. Remove the secret afterwards.
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -42,25 +47,30 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm install -g npm@latest
-      - name: Version matches the release tag
-        if: github.event_name == 'release'
+      - name: Tag matches package.json version
+        if: github.event_name == 'push'
         run: |
           v="$(node -p "require('./package.json').version")"
           test "v$v" = "$GITHUB_REF_NAME" || { echo "package.json $v does not match tag $GITHUB_REF_NAME"; exit 1; }
       - name: Package is publishable
         run: |
-          node -e "if (require('./package.json').private) { console.error('package.json is marked private'); process.exit(1) }"
+          node -e "const p=require('./package.json'); if (p.private) { console.error('package.json is marked private'); process.exit(1) } if (!/^Idemcore </.test(p.author || '')) { console.error('unexpected author field'); process.exit(1) }"
+      - name: Provenance needs a public repository (fail closed)
+        if: github.event_name == 'push' || inputs.dry_run == false
+        env:
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          if [ "$REPO_PRIVATE" != "false" ]; then echo "repository is private: npm does not accept provenance from private repositories; not publishing"; exit 1; fi
       - run: npm ci
       - run: sh scripts/setup-verifier.sh
       - run: npm test
       - run: npm pack --dry-run
       - name: publish
         env:
-          REPO_PRIVATE: ${{ github.event.repository.private }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
-          flags="--access public"
-          if [ "$REPO_PRIVATE" = "false" ]; then flags="$flags --provenance"; fi
-          if [ "$DRY_RUN" = "true" ]; then flags="$flags --dry-run"; fi
-          echo "npm publish $flags"
+          flags="--access public --provenance"
+          if [ "$DRY_RUN" = "true" ]; then flags="--access public --dry-run"; fi
+          if [ -z "$NODE_AUTH_TOKEN" ]; then echo "auth: OIDC trusted publishing"; else echo "auth: environment secret (initial publish fallback)"; fi
           npm publish $flags
