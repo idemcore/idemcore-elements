@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Strict CSP: the elements need no inline script, no inline style and no eval. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>@idemcore/elements: preview (not deployed)</title>
+<link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+<header>
+  <h1>@idemcore/elements</h1>
+  <p class="note">Preview page. Synthetic sample receipts signed with public test keys; not production data.</p>
+  <div class="controls">
+    <label>Theme <select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label>Language <select id="locale"><option value="en">English</option><option value="vi">Tiếng Việt</option></select></label>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="h-ok"><h2 id="h-ok">Sample receipt</h2>
+    <p><idemcore-badge id="b-ok"></idemcore-badge></p>
+    <idemcore-receipt id="r-ok"></idemcore-receipt>
+    <p><idemcore-verify-button id="v-ok"></idemcore-verify-button></p>
+  </section>
+  <section aria-labelledby="h-bad"><h2 id="h-bad">Tampered copy (one hash changed)</h2>
+    <p><idemcore-badge id="b-bad"></idemcore-badge></p>
+    <idemcore-receipt id="r-bad"></idemcore-receipt>
+    <p><idemcore-verify-button id="v-bad"></idemcore-verify-button></p>
+  </section>
+  <section aria-labelledby="h-none"><h2 id="h-none">No receipt / link mode</h2>
+    <p><idemcore-badge id="b-none"></idemcore-badge> <idemcore-badge state="could_not_check"></idemcore-badge></p>
+    <p><idemcore-verify-button mode="link"></idemcore-verify-button></p>
+  </section>
+</main>
+<script src="../dist/idemcore-elements.min.js"></script>
+<script src="./demo.js"></script>
+</body>
+</html>

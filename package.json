@@ -1,0 +1,64 @@
+{
+  "name": "@idemcore/elements",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Receipt viewer, verified badge and self-verify button for Idemcore receipts. Framework-agnostic custom elements; script tag or npm.",
+  "license": "Apache-2.0",
+  "author": "Don Wick <don.wick@idemcore.net>",
+  "homepage": "https://idemcore.net/docs",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/idemcore-elements.min.js",
+  "jsdelivr": "./dist/idemcore-elements.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./define": {
+      "types": "./dist/define.d.ts",
+      "import": "./dist/define.js"
+    },
+    "./browser": "./dist/idemcore-elements.min.js",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./dist/define.js",
+    "./dist/idemcore-elements.min.js",
+    "./dist/idemcore-elements.esm.js"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "docs",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "idemcore",
+    "receipts",
+    "verification",
+    "web-components",
+    "custom-elements",
+    "ed25519"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test --test-concurrency=1 test/*.test.mjs",
+    "parity": "node --test test/parity.test.mjs"
+  },
+  "dependencies": {
+    "@idemcore/sdk": "^0.5.0"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
