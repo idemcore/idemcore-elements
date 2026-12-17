@@ -3,7 +3,7 @@
 Ba thành phần giao diện cho biên nhận Idemcore, dạng custom element chuẩn web: chạy với mọi framework (React, Vue,
 Svelte, Angular) hoặc không cần framework, qua thẻ script hoặc npm, có kiểu TypeScript.
 
-> Trạng thái: 0.1.0, bản xem trước nội bộ. Chưa phát hành lên npm.
+> Trạng thái: 0.1.0, đã chuẩn bị phát hành npm qua workflow publish (trusted publishing).
 
 ## Hiển thị gì
 
@@ -13,7 +13,7 @@ ngày, và cách tự kiểm tra. Các trường khác của biên nhận không
 ## Cài đặt
 
 ```sh
-npm install @idemcore/elements   # sau khi phát hành
+npm install @idemcore/elements
 ```
 
 Thẻ script: build (`npm run build`) rồi tự host file `dist/idemcore-elements.min.js`.

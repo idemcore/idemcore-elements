@@ -1,11 +1,17 @@
 {
   "name": "@idemcore/elements",
   "version": "0.1.0",
-  "private": true,
   "description": "Receipt viewer, verified badge and self-verify button for Idemcore receipts. Framework-agnostic custom elements; script tag or npm.",
   "license": "Apache-2.0",
   "author": "Don Wick <don.wick@idemcore.net>",
   "homepage": "https://idemcore.net/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/idemcore/idemcore-elements.git"
+  },
+  "bugs": {
+    "url": "https://github.com/idemcore/idemcore-elements/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -32,7 +38,7 @@
   "files": [
     "dist",
     "README.md",
-    "docs",
+    "docs/vi",
     "LICENSE",
     "CHANGELOG.md"
   ],
@@ -47,7 +53,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs && node --test --test-concurrency=1 test/*.test.mjs",
-    "parity": "node --test test/parity.test.mjs"
+    "parity": "node --test test/parity.test.mjs",
+    "prepublishOnly": "node scripts/build.mjs"
   },
   "dependencies": {
     "@idemcore/sdk": "^0.5.0"
@@ -60,5 +67,9 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
