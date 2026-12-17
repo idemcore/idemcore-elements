@@ -4,7 +4,7 @@ UI building blocks for Idemcore receipts: a **receipt viewer**, a **verified bad
 They are standard custom elements, so they work with any framework (React, Vue, Svelte, Angular) or none, from a
 script tag or from npm, with TypeScript types.
 
-> Status: 0.1.0, private preview. Not published to npm.
+> Status: 0.1.0, prepared for npm. Released through the publish workflow (trusted publishing).
 
 Tiếng Việt: xem [phần tiếng Việt](#tiếng-việt) bên dưới hoặc [docs/vi/README.md](docs/vi/README.md).
 
@@ -16,7 +16,7 @@ check the receipt yourself. Other receipt fields are not displayed.
 ## Install
 
 ```sh
-npm install @idemcore/elements   # after it is published
+npm install @idemcore/elements
 ```
 
 Script tag: build once (`npm run build` is listed below) and self-host `dist/idemcore-elements.min.js`:
@@ -139,6 +139,12 @@ scripts/setup-verifier.sh      # installs idemcore-verify 0.5.1 in .venv-verify 
 npm test                       # build + all tests
 python3 -m http.server         # then open /demo/ (preview page, not deployed)
 ```
+
+## Releasing
+
+Releases go through `.github/workflows/publish.yml` with npm trusted publishing (OIDC, no stored token):
+publish a GitHub release tagged `v<version>` matching `package.json`, or run the workflow by hand (dry run by
+default). Provenance attestations are added when the repository is public.
 
 ## Tiếng Việt
 

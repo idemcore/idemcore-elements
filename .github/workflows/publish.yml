@@ -1,0 +1,66 @@
+name: publish
+
+# Publishes @idemcore/elements to npm with trusted publishing (OIDC, no stored token).
+# npm trusted publisher to configure on npmjs.com for @idemcore/elements:
+#   GitHub Actions, organization "idemcore", repository "idemcore-elements", workflow "publish.yml", environment "npm".
+# Requires npm CLI >= 11.5.1 and Node >= 22.14 (Node 24 below ships a recent npm).
+# Provenance: npm creates a provenance attestation (Sigstore) for trusted publishing from a PUBLIC repository.
+# While this repository is private, npm does not accept provenance, so the --provenance flag is added
+# when the repository is public (see the "publish" step).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run every check and npm publish --dry-run, without publishing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm install -g npm@latest
+      - name: Version matches the release tag
+        if: github.event_name == 'release'
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "package.json $v does not match tag $GITHUB_REF_NAME"; exit 1; }
+      - name: Package is publishable
+        run: |
+          node -e "if (require('./package.json').private) { console.error('package.json is marked private'); process.exit(1) }"
+      - run: npm ci
+      - run: sh scripts/setup-verifier.sh
+      - run: npm test
+      - run: npm pack --dry-run
+      - name: publish
+        env:
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          flags="--access public"
+          if [ "$REPO_PRIVATE" = "false" ]; then flags="$flags --provenance"; fi
+          if [ "$DRY_RUN" = "true" ]; then flags="$flags --dry-run"; fi
+          echo "npm publish $flags"
+          npm publish $flags
