@@ -9,28 +9,75 @@
 <link rel="stylesheet" href="./demo.css">
 </head>
 <body>
-<header>
-  <h1>@idemcore/elements</h1>
-  <p class="note">Preview page. Synthetic sample receipts signed with public test keys; not production data.</p>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="4" height="4" rx="1" class="on"/><rect x="6" y="1" width="4" height="4" rx="1" class="off"/><rect x="11" y="1" width="4" height="4" rx="1" class="off"/><rect x="1" y="6" width="4" height="4" rx="1" class="off"/><rect x="6" y="6" width="4" height="4" rx="1" class="on"/><rect x="11" y="6" width="4" height="4" rx="1" class="off"/><rect x="1" y="11" width="4" height="4" rx="1" class="off"/><rect x="6" y="11" width="4" height="4" rx="1" class="off"/><rect x="11" y="11" width="4" height="4" rx="1" class="on"/></svg>
+    <h1>@idemcore/elements</h1>
+  </div>
+  <p class="note" data-en="Preview page. Synthetic sample receipts signed with public test keys; not production data." data-vi="Trang xem trước. Biên nhận mẫu tổng hợp, ký bằng khóa thử công khai; không phải dữ liệu thật.">Preview page. Synthetic sample receipts signed with public test keys; not production data.</p>
   <div class="controls">
-    <label>Theme <select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-    <label>Language <select id="locale"><option value="en">English</option><option value="vi">Tiếng Việt</option></select></label>
+    <fieldset class="seg" id="theme">
+      <legend data-en="Theme" data-vi="Giao diện">Theme</legend>
+      <div class="pills">
+        <label><input type="radio" name="theme" value="" checked><span data-en="System" data-vi="Hệ thống">System</span></label>
+        <label><input type="radio" name="theme" value="light"><span data-en="Light" data-vi="Sáng">Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span data-en="Dark" data-vi="Tối">Dark</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="seg" id="locale">
+      <legend data-en="Language" data-vi="Ngôn ngữ">Language</legend>
+      <div class="pills">
+        <label><input type="radio" name="locale" value="en" checked><span>English</span></label>
+        <label><input type="radio" name="locale" value="vi"><span>Tiếng Việt</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="seg" id="card">
+      <legend data-en="Card" data-vi="Thẻ">Card</legend>
+      <div class="pills">
+        <label><input type="radio" name="card" value="compact" checked><span data-en="Compact" data-vi="Gọn">Compact</span></label>
+        <label><input type="radio" name="card" value="expanded"><span data-en="Expanded" data-vi="Mở rộng">Expanded</span></label>
+      </div>
+    </fieldset>
   </div>
 </header>
 <main>
-  <section aria-labelledby="h-ok"><h2 id="h-ok">Sample receipt</h2>
+  <section class="panel" aria-labelledby="h-ok"><h2 id="h-ok" data-en="Sample receipt" data-vi="Biên nhận mẫu">Sample receipt</h2>
     <p><idemcore-badge id="b-ok"></idemcore-badge></p>
     <idemcore-receipt id="r-ok"></idemcore-receipt>
     <p><idemcore-verify-button id="v-ok"></idemcore-verify-button></p>
   </section>
-  <section aria-labelledby="h-bad"><h2 id="h-bad">Tampered copy (one hash changed)</h2>
+  <section class="panel" aria-labelledby="h-bad"><h2 id="h-bad" data-en="Tampered copy (one hash changed)" data-vi="Bản bị sửa (một mã băm bị đổi)">Tampered copy (one hash changed)</h2>
     <p><idemcore-badge id="b-bad"></idemcore-badge></p>
     <idemcore-receipt id="r-bad"></idemcore-receipt>
     <p><idemcore-verify-button id="v-bad"></idemcore-verify-button></p>
   </section>
-  <section aria-labelledby="h-none"><h2 id="h-none">No receipt / link mode</h2>
+  <section class="panel" aria-labelledby="h-none"><h2 id="h-none" data-en="No receipt / link mode" data-vi="Không có biên nhận / chế độ liên kết">No receipt / link mode</h2>
     <p><idemcore-badge id="b-none"></idemcore-badge> <idemcore-badge state="could_not_check"></idemcore-badge></p>
     <p><idemcore-verify-button mode="link"></idemcore-verify-button></p>
+  </section>
+  <section class="panel usage" aria-labelledby="h-use"><h2 id="h-use" data-en="Use it in your app" data-vi="Dùng trong ứng dụng của bạn">Use it in your app</h2>
+    <div class="snippet">
+      <div class="snippet-head"><span>HTML</span><button type="button" class="snip-copy" data-target="code-html" data-en="Copy" data-vi="Sao chép">Copy</button></div>
+      <pre><code id="code-html">&lt;script src="/assets/idemcore-elements.min.js"&gt;&lt;/script&gt;
+
+&lt;idemcore-badge src="/receipts/rcpt_123.json"&gt;&lt;/idemcore-badge&gt;
+&lt;idemcore-receipt src="/receipts/rcpt_123.json" locale="vi"&gt;&lt;/idemcore-receipt&gt;
+&lt;idemcore-verify-button src="/receipts/rcpt_123.json"&gt;&lt;/idemcore-verify-button&gt;</code></pre>
+    </div>
+    <div class="snippet">
+      <div class="snippet-head"><span>React</span><button type="button" class="snip-copy" data-target="code-react" data-en="Copy" data-vi="Sao chép">Copy</button></div>
+      <pre><code id="code-react">import { useEffect, useRef } from "react";
+import "@idemcore/elements/define";
+
+export function ReceiptCard({ receipt, logText }) {
+  const ref = useRef(null);
+  useEffect(() =&gt; {
+    ref.current.receipt = receipt;
+    ref.current.logText = logText;
+  }, [receipt, logText]);
+  return &lt;idemcore-receipt ref={ref} locale="en" /&gt;;
+}</code></pre>
+    </div>
   </section>
 </main>
 <script src="../dist/idemcore-elements.min.js"></script>
