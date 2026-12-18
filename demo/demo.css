@@ -1,6 +1,34 @@
-:root{color-scheme:light dark;font-family:system-ui,sans-serif}
-body{margin:0 auto;max-width:720px;padding:16px;background:Canvas;color:CanvasText}
-body.dark{background:#0d0d0d;color:#f2f2f2}body.light{background:#fafafa;color:#1a1a1a}
-section{margin:24px 0}h1{font-size:1.4em}h2{font-size:1.1em}.note{font-size:.9em}
-.controls{display:flex;flex-wrap:wrap;gap:12px}
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--pg:#f6f6f5;--panel:#ffffff;--fg:#1c1917;--muted:#57534e;--line:#e7e5e4;--pill:#ecebea;--accent:#c2410c;--code-bg:#fafaf9}
+@media (prefers-color-scheme:dark){:root:not(:has(body.light)){--pg:#0d0d0d;--panel:#141414;--fg:#f5f5f4;--muted:#a8a29e;--line:#2a2a2a;--pill:#222222;--accent:#fb923c;--code-bg:#1b1b1b}}
+body{margin:0 auto;max-width:760px;padding:20px 16px 40px;background:var(--pg);color:var(--fg);line-height:1.5}
+body.dark{color-scheme:dark;--pg:#0d0d0d;--panel:#141414;--fg:#f5f5f4;--muted:#a8a29e;--line:#2a2a2a;--pill:#222222;--accent:#fb923c;--code-bg:#1b1b1b}
+body.light{color-scheme:light;--pg:#f6f6f5;--panel:#ffffff;--fg:#1c1917;--muted:#57534e;--line:#e7e5e4;--pill:#ecebea;--accent:#c2410c;--code-bg:#fafaf9}
+.top{padding:4px 0 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.mark rect.on{fill:var(--accent)}.mark rect.off{fill:var(--accent);opacity:.22}
+h1{font-size:1.35em;margin:0;letter-spacing:-.01em}h2{font-size:1em;margin:0 0 12px;font-weight:600}
+.note{font-size:.9em;color:var(--muted);margin:6px 0 14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.seg{border:0;margin:0;padding:0;min-width:0}
+.seg legend{font-size:.78em;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:0;margin:0 0 5px}
+.pills{display:inline-flex;gap:2px;padding:3px;background:var(--pill);border-radius:999px}
+.pills label{position:relative;display:inline-flex}
+.pills input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pills span{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.88em;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.pills input:checked+span{background:var(--panel);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.pills input:focus-visible+span{outline:2px solid var(--accent);outline-offset:1px}
+.pills label:hover span{color:var(--fg)}
+.panel{margin:16px 0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.panel p{margin:10px 0}
 idemcore-receipt{display:block}
+.usage{display:grid;gap:12px}
+.snippet{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code-bg)}
+.snippet-head{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-size:.84em;font-weight:600;color:var(--muted)}
+.snip-copy{font:inherit;font-size:.95em;font-weight:500;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:2px 10px;cursor:pointer;min-height:26px}
+.snip-copy:hover{border-color:var(--accent)}
+.snip-copy[data-copied]{color:#0b6b2e}
+body.dark .snip-copy[data-copied]{color:#7ee2a8}
+.snip-copy:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+pre{margin:0;padding:12px;overflow-x:auto;font-size:.84em;line-height:1.55}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (max-width:420px){body{padding:14px 10px 32px}.panel{padding:12px}.controls{padding:10px}.pills span{padding:3px 9px}}

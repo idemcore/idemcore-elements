@@ -14,16 +14,38 @@
   ["b-bad", "r-bad", "v-bad"].forEach((id) => set(id, bad));
   document.getElementById("b-none").addEventListener("idemcore-verdict", (e) => { results["b-none"] = e.detail.verdict; document.body.setAttribute("data-results", JSON.stringify(results)); });
   const all = () => document.querySelectorAll("idemcore-badge, idemcore-receipt, idemcore-verify-button");
-  document.getElementById("theme").addEventListener("change", (e) => {
-    const v = e.target.value; document.body.className = v;
+  const picked = (name) => { const i = document.querySelector('input[name="' + name + '"]:checked'); return i ? i.value : ""; };
+  const pick = (name, v) => { const i = document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (i) i.checked = true; };
+  let locale = "en";
+  const applyTheme = () => {
+    const v = picked("theme"); document.body.className = v;
     all().forEach((el) => (v ? el.setAttribute("theme", v) : el.removeAttribute("theme")));
-  });
-  document.getElementById("locale").addEventListener("change", (e) => {
-    document.documentElement.lang = e.target.value;
-    all().forEach((el) => el.setAttribute("locale", e.target.value));
-  });
+  };
+  const applyLocale = () => {
+    locale = picked("locale") || "en";
+    document.documentElement.lang = locale;
+    all().forEach((el) => el.setAttribute("locale", locale));
+    document.querySelectorAll("[data-en]").forEach((n) => { if (!n.hasAttribute("data-copied")) n.textContent = n.getAttribute("data-" + locale); });
+  };
+  const applyCard = () => {
+    const ex = picked("card") === "expanded";
+    document.querySelectorAll("idemcore-receipt").forEach((el) => (ex ? el.setAttribute("expanded", "") : el.removeAttribute("expanded")));
+  };
+  document.getElementById("theme").addEventListener("change", applyTheme);
+  document.getElementById("locale").addEventListener("change", applyLocale);
+  document.getElementById("card").addEventListener("change", applyCard);
+  document.querySelectorAll(".snip-copy").forEach((b) => b.addEventListener("click", () => {
+    const code = document.getElementById(b.getAttribute("data-target"));
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(code.textContent).then(() => {
+      b.setAttribute("data-copied", ""); b.textContent = locale === "vi" ? "Đã chép" : "Copied";
+      setTimeout(() => { b.removeAttribute("data-copied"); b.textContent = b.getAttribute("data-" + locale); }, 1600);
+    }, () => undefined);
+  }));
   const q = new URLSearchParams(location.search);
-  if (q.get("theme")) { const s = document.getElementById("theme"); s.value = q.get("theme"); s.dispatchEvent(new Event("change")); }
-  if (q.get("locale")) { const s = document.getElementById("locale"); s.value = q.get("locale"); s.dispatchEvent(new Event("change")); }
+  if (q.get("theme")) { pick("theme", q.get("theme")); applyTheme(); }
+  if (q.get("locale")) { pick("locale", q.get("locale")); }
+  if (q.get("expanded") === "1" || q.get("card") === "expanded") { pick("card", "expanded"); }
+  applyLocale(); applyCard();
   if (q.get("click")) { document.querySelector("#v-ok").shadowRoot.querySelector("button").click(); document.querySelector("#v-bad").shadowRoot.querySelector("button").click(); }
 })();

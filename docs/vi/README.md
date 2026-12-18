@@ -7,7 +7,7 @@ Svelte, Angular) hoặc không cần framework, qua thẻ script hoặc npm, có
 
 ## Hiển thị gì
 
-Bằng chứng trên màn hình gồm: chip xác minh, ĐẠT/KHÔNG ĐẠT (PASS/FAIL), các hash, mã tham chiếu (reference digest),
+Bằng chứng trên màn hình gồm: chip xác minh, ĐẠT/KHÔNG ĐẠT (PASS/FAIL), các mã băm, mã tham chiếu,
 ngày, và cách tự kiểm tra. Các trường khác của biên nhận không được hiển thị.
 
 ## Cài đặt
@@ -57,10 +57,15 @@ chỉ là liên kết tới idemcore.net/verify. Sự kiện `idemcore-verdict` 
 Phần kiểm tra dùng `verifyReceipt` của SDK đã phát hành (`@idemcore/sdk` 0.5); bài test so kết quả với trình xác minh
 mã nguồn mở `idemcore-verify` 0.5.1 trên các biên nhận mẫu công khai và bản bị sửa (bản bị sửa phải KHÔNG ĐẠT).
 
+Thẻ biên nhận có thanh tiêu đề (biểu tượng Idemcore, tên thẻ, chip trạng thái), phần tóm tắt (kết quả, ngày, mã tham
+chiếu kèm nút sao chép), ngăn mở rộng chứa các mã băm và chân thẻ có hướng dẫn tự kiểm tra cùng nút **Sao chép
+JSON biên nhận**. Mặc định thẻ ở dạng gọn; đặt `<idemcore-receipt expanded>` để mở sẵn ngăn mã băm.
+
 ## Giao diện (theming)
 
-Đặt biến CSS `--idemcore-*` (bg, fg, muted, border, ok-fg, ok-bg, fail-fg, fail-bg, unk-fg, unk-bg, btn-bg, btn-fg,
-link, focus, bits, font, font-size, mono) và `::part(card | badge | button | result)`. Màu mặc định đạt chuẩn tương
+Đặt biến CSS `--idemcore-*` (bg, fg, muted, border, surface, surface-border, code-bg, accent, ok-fg, ok-bg, fail-fg,
+fail-bg, unk-fg, unk-bg, btn-bg, btn-fg, btn-hover, link, focus, bits, radius, radius-sm, shadow, card-width, font,
+font-size, mono) và `::part(card | badge | button | result)`. Màu mặc định đạt chuẩn tương
 phản WCAG AA ở cả hai giao diện.
 
 ## Trợ năng

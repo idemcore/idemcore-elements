@@ -16,6 +16,37 @@ function h(tag: string, attrs: Record<string, string> = {}, ...kids: Child[]): H
   return el;
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+/** Decorative inline SVG icon (built with createElementNS, never markup strings). */
+function icon(name: string, paths: string[], extra: Record<string, string> = {}): SVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  const attrs: Record<string, string> = { viewBox: "0 0 16 16", width: "14", height: "14", fill: "none", stroke: "currentColor",
+    "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false", class: "ic ic-" + name, ...extra };
+  for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
+  for (const d of paths) { const p = document.createElementNS(SVG_NS, "path"); p.setAttribute("d", d); svg.append(p); }
+  return svg;
+}
+const ICONS = {
+  copy: () => icon("copy", ["M5.5 5.5V3.75A1.25 1.25 0 0 1 6.75 2.5h5.5a1.25 1.25 0 0 1 1.25 1.25v5.5a1.25 1.25 0 0 1-1.25 1.25H10.5",
+    "M3.75 5.5h5.5a1.25 1.25 0 0 1 1.25 1.25v5.5a1.25 1.25 0 0 1-1.25 1.25h-5.5A1.25 1.25 0 0 1 2.5 12.25v-5.5A1.25 1.25 0 0 1 3.75 5.5Z"]),
+  check: () => icon("check", ["M3.25 8.5 6.5 11.5 12.75 4.75"]),
+  chevron: () => icon("chevron", ["M6 3.75 10.25 8 6 12.25"]),
+  external: () => icon("external", ["M6.5 3.5H4A1.5 1.5 0 0 0 2.5 5v7A1.5 1.5 0 0 0 4 13.5h7A1.5 1.5 0 0 0 12.5 12V9.5", "M9.5 2.5h4v4", "M13.25 2.75 7.5 8.5"]),
+  json: () => icon("json", ["M6 2.75c-1.5 0-2 .75-2 2v1.5c0 .75-.5 1.25-1.25 1.75C3.5 8.5 4 9 4 9.75v1.5c0 1.25.5 2 2 2",
+    "M10 2.75c1.5 0 2 .75 2 2v1.5c0 .75.5 1.25 1.25 1.75-.75.5-1.25 1-1.25 1.75v1.5c0 1.25-.5 2-2 2"]),
+};
+/** Small Idemcore mark: a 3x3 grid of bits with the diagonal lit. */
+function mark(): SVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 16 16", width: "16", height: "16", "aria-hidden": "true", focusable: "false", class: "mark" })) svg.setAttribute(k, v);
+  for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) {
+    const r = document.createElementNS(SVG_NS, "rect");
+    for (const [k, v] of Object.entries({ x: String(1 + x * 5), y: String(1 + y * 5), width: "4", height: "4", rx: "1", class: x + y === 2 || (x === 0 && y === 0) || (x === 2 && y === 2) ? "on" : "off" })) r.setAttribute(k, v);
+    svg.append(r);
+  }
+  return svg;
+}
+
 /** Idemcore running-bits loader: small orange squares lighting up in a wave. */
 export function bits(label: string): HTMLElement {
   const b = h("span", { class: "bits", "data-loader": "running-bits" });
@@ -30,7 +61,8 @@ export function verdictLabel(s: Strings, v: Verdict): string {
 }
 function chip(s: Strings, state: ViewState): HTMLElement {
   if (state === "checking" || state === "idle") return h("span", { class: "chip", "data-state": "checking" }, bits(s.checking));
-  return h("span", { class: "chip", "data-state": state }, h("span", { class: "icon", "aria-hidden": "true" }, ICON[state]), verdictLabel(s, state));
+  const glyph = state === "verified" ? icon("check", ["M3.25 8.5 6.5 11.5 12.75 4.75"], { class: "icon ic ic-check" }) : h("span", { class: "icon", "aria-hidden": "true" }, ICON[state]);
+  return h("span", { class: "chip", "data-state": state }, glyph, verdictLabel(s, state));
 }
 export function reasonText(s: Strings, r: Reason | undefined): string {
   switch (r) {
@@ -47,8 +79,8 @@ function safeUrl(v: string | null): string {
   catch { return DEFAULT_VERIFY_URL; }
 }
 function verifyLink(s: Strings, href: string, cls?: string): HTMLElement {
-  const a = h("a", { href, target: "_blank", rel: "noopener noreferrer" }, s.selfVerifyLink, h("span", { class: "sr" }, " " + s.opensNewTab));
-  if (cls) a.setAttribute("class", cls);
+  const a = h("a", { href, target: "_blank", rel: "noopener noreferrer" }, h("span", { class: "lnk" }, s.selfVerifyLink), ICONS.external(), h("span", { class: "sr" }, " " + s.opensNewTab));
+  a.setAttribute("class", cls ? cls + " vlink" : "vlink");
   return a;
 }
 
@@ -58,8 +90,14 @@ async function fetchText(url: string): Promise<string> {
   return r.text();
 }
 
+async function copyText(value: string): Promise<boolean> {
+  const c = (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
+  if (!c || !c.writeText) return false;
+  try { await c.writeText(value); return true; } catch { return false; }
+}
+
 abstract class IdemcoreBase extends HTMLBase {
-  static get observedAttributes(): string[] { return ["receipt", "src", "log-src", "locale", "theme", "verify-url", "state", "mode"]; }
+  static get observedAttributes(): string[] { return ["receipt", "src", "log-src", "locale", "theme", "verify-url", "state", "mode", "expanded"]; }
   protected root: ShadowRoot;
   protected view: HTMLElement;
   protected _receipt: unknown = undefined;
@@ -96,7 +134,11 @@ abstract class IdemcoreBase extends HTMLBase {
   protected get strings(): Strings { return STRINGS[pickLocale(this.getAttribute("locale"))]; }
   protected get verifyUrl(): string { return safeUrl(this.getAttribute("verify-url")); }
   connectedCallback(): void { this.refresh(); }
-  attributeChangedCallback(): void { if (this.isConnected) this.refresh(); }
+  attributeChangedCallback(name?: string): void {
+    if (name === "expanded") { this.onExpandedChange(); return; }
+    if (this.isConnected) this.refresh();
+  }
+  protected onExpandedChange(): void { /* receipt card */ }
   protected abstract autoVerify(): boolean;
   protected refresh(): void {
     if (!this.isConnected) return;
@@ -160,12 +202,37 @@ function fmtDate(iso: string, locale: string): string {
 /** <idemcore-receipt>: a receipt's public fields and its verification result. */
 export class IdemcoreReceipt extends IdemcoreBase {
   protected autoVerify(): boolean { return true; }
-  private copyBtn(s: Strings, label: string, value: string): HTMLElement {
-    const b = h("button", { type: "button", class: "ghost", "aria-label": s.copy + ": " + label }, s.copy);
+  /** User's own open/closed choice for the hash drawer (null: follow the "expanded" attribute). */
+  private userOpen: boolean | null = null;
+  private drawer: HTMLDetailsElement | undefined;
+
+  /** Whether the cryptographic hash drawer starts open (the "expanded" attribute). */
+  get expanded(): boolean { return this.hasAttribute("expanded"); }
+  set expanded(v: boolean) { if (v) this.setAttribute("expanded", ""); else this.removeAttribute("expanded"); }
+  protected onExpandedChange(): void {
+    this.userOpen = null;
+    if (this.drawer) this.drawer.open = this.expanded;
+  }
+
+  private copyBtn(s: Strings, label: string, value: string, opts: { text?: string; done?: string; cls?: string; icon?: () => SVGElement } = {}): HTMLElement {
+    const idle = opts.text ?? s.copy, doneText = opts.done ?? s.copied;
+    const lab = h("span", { class: "lbl" }, idle);
+    const b = h("button", { type: "button", class: "copy" + (opts.cls ? " " + opts.cls : ""), "aria-label": s.copy + ": " + label, title: idle },
+      h("span", { class: "ic-wrap", "aria-hidden": "true" }, (opts.icon ?? ICONS.copy)()), lab);
+    let timer: ReturnType<typeof setTimeout> | undefined;
     b.addEventListener("click", () => {
-      const done = () => { b.textContent = s.copied; setTimeout(() => { b.textContent = s.copy; }, 1500); };
-      const c = (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
-      if (c && c.writeText) c.writeText(value).then(done, () => undefined);
+      void copyText(value).then((ok) => {
+        if (!ok) return;
+        b.setAttribute("data-copied", "");
+        b.querySelector(".ic-wrap")!.replaceChildren(ICONS.check());
+        lab.textContent = doneText;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          b.removeAttribute("data-copied");
+          b.querySelector(".ic-wrap")!.replaceChildren((opts.icon ?? ICONS.copy)());
+          lab.textContent = idle;
+        }, 1600);
+      });
     });
     return b;
   }
@@ -175,26 +242,55 @@ export class IdemcoreReceipt extends IdemcoreBase {
   protected render(): void {
     const s = this.strings, loc = pickLocale(this.getAttribute("locale")), st = this.state, r = this.currentReceipt();
     const card = h("article", { class: "card", part: "card", "aria-label": s.title });
-    card.append(h("div", { class: "head" }, h("h2", {}, s.title), h("span", { role: "status", "aria-live": "polite" }, chip(s, st))));
-    if (st === "verified" || st === "not_verified") {
-      card.append(h("p", { class: "verdict" }, s.result + ": ", h("span", { class: "out", "data-state": st }, st === "verified" ? s.pass : s.fail)));
-    } else if (st === "could_not_check") {
-      card.append(h("p", { class: "msg", role: "alert" }, reasonText(s, this.last?.reason)));
+    card.append(h("header", { class: "head", part: "header" },
+      h("div", { class: "brand" }, mark(), h("h2", {}, s.title)),
+      h("span", { role: "status", "aria-live": "polite" }, chip(s, st))));
+
+    const body = h("div", { class: "body" });
+    const hashes: [string, string][] = [];
+    if (r) for (const [k, lbl] of HASHES) if (typeof r[k] === "string" && r[k]) hashes.push([s[lbl] as string, r[k] as string]);
+    const ref = r ? (typeof r.log_chain === "string" ? r.log_chain : typeof r.chain_digest === "string" ? r.chain_digest : undefined) : undefined;
+
+    if (st === "checking" || st === "idle") {
+      body.append(h("div", { class: "summary checking" }, bits(s.checking), h("span", { class: "checking-label", "aria-hidden": "true" }, s.checking)));
+    } else {
+      const sum = h("dl", { class: "summary" });
+      if (st === "verified" || st === "not_verified") {
+        sum.append(h("dt", {}, s.result + ": "), h("dd", {}, h("span", { class: "out pill-out", "data-state": st }, st === "verified" ? s.pass : s.fail)));
+      }
+      if (r && typeof r.issued_at === "string") sum.append(h("dt", {}, s.date), h("dd", {}, h("time", { datetime: r.issued_at }, fmtDate(r.issued_at, loc))));
+      if (ref) sum.append(...this.hashRow(s, s.reference, ref));
+      if (sum.childNodes.length) body.append(sum);
     }
-    if (r) {
-      const dl = h("dl");
-      if (typeof r.issued_at === "string") dl.append(h("dt", {}, s.date), h("dd", {}, h("time", { datetime: r.issued_at }, fmtDate(r.issued_at, loc))));
-      for (const [k, lbl] of HASHES) if (typeof r[k] === "string" && r[k]) dl.append(...this.hashRow(s, s[lbl], r[k] as string));
-      const ref = typeof r.log_chain === "string" ? r.log_chain : typeof r.chain_digest === "string" ? r.chain_digest : undefined;
-      if (ref) dl.append(...this.hashRow(s, s.reference, ref));
-      card.append(dl);
+    if (st === "could_not_check") body.append(h("p", { class: "msg", role: "alert" }, reasonText(s, this.last?.reason)));
+
+    this.drawer = undefined;
+    if (hashes.length || ref) {
+      const rows: [string, string][] = ref ? [...hashes, [s.reference, ref]] : hashes;
+      const dl = h("dl", { class: "hash-list" });
+      for (const [label, value] of rows) dl.append(...this.hashRow(s, label, value));
+      const d = h("details", { class: "drawer", part: "hashes" },
+        h("summary", {}, ICONS.chevron(), h("span", {}, s.hashes), h("span", { class: "count" }, "(" + rows.length + ")")),
+        h("div", { class: "drawer-body" }, dl)) as HTMLDetailsElement;
+      d.open = this.userOpen ?? this.expanded;
+      d.addEventListener("toggle", () => { if (d.isConnected) this.userOpen = d.open; });
+      this.drawer = d;
+      body.append(d);
     }
     if (st === "not_verified" && this.last?.errors.length) {
       const ul = h("ul");
       for (const e of this.last.errors) ul.append(h("li", {}, e));
-      card.append(h("details", {}, h("summary", {}, s.why), ul));
+      body.append(h("details", { class: "why" }, h("summary", {}, ICONS.chevron(), h("span", {}, s.why)), ul));
     }
-    card.append(h("p", { class: "foot" }, s.howTo + " ", verifyLink(s, this.verifyUrl)));
+    card.append(body);
+
+    const foot = h("footer", { class: "foot" }, h("p", { class: "how" }, s.howTo + " ", verifyLink(s, this.verifyUrl)));
+    if (r) {
+      let json = "";
+      try { json = JSON.stringify(r, null, 2); } catch { json = ""; }
+      if (json) foot.append(this.copyBtn(s, s.copyJson, json, { text: s.copyJson, done: s.copiedJson, cls: "json", icon: ICONS.json }));
+    }
+    card.append(foot);
     this.view.replaceChildren(card);
     this.view.setAttribute("data-state", st);
   }
@@ -222,14 +318,17 @@ export class IdemcoreVerifyButton extends IdemcoreBase {
       this.link = undefined;
     }
     const st = this.state;
-    this.btn.textContent = st === "idle" || st === "checking" ? s.verifyButton : s.verifyAgain;
+    const label = st === "idle" || st === "checking" ? s.verifyButton : s.verifyAgain;
+    if (st === "checking") this.btn.replaceChildren(bits(s.checking), h("span", { class: "btn-label" }, label));
+    else this.btn.replaceChildren(h("span", { class: "btn-label" }, label));
     if (st === "checking") { this.btn.setAttribute("aria-disabled", "true"); this.btn.setAttribute("aria-busy", "true"); }
     else { this.btn.removeAttribute("aria-disabled"); this.btn.removeAttribute("aria-busy"); }
     const out = this.out!;
     out.setAttribute("data-state", st);
+    out.classList.toggle("pill-out", st === "verified" || st === "not_verified");
     if (st === "checking") out.replaceChildren(bits(s.checking));
-    else if (st === "verified") out.replaceChildren(s.pass);
-    else if (st === "not_verified") out.replaceChildren(s.fail);
+    else if (st === "verified") out.replaceChildren(ICONS.check(), s.pass);
+    else if (st === "not_verified") out.replaceChildren(icon("x", ["M4.5 4.5 11.5 11.5", "M11.5 4.5 4.5 11.5"]), s.fail);
     else if (st === "could_not_check") out.replaceChildren(s.couldNotCheck + " \u2014 " + reasonText(s, this.last?.reason));
     else out.replaceChildren();
     const row = this.view.firstElementChild!;

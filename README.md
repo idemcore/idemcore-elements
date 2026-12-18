@@ -13,6 +13,10 @@ Tiếng Việt: xem [phần tiếng Việt](#tiếng-việt) bên dưới hoặc
 Evidence on screen is limited to: the verified chip, PASS/FAIL, hashes, the reference digest, the date, and how to
 check the receipt yourself. Other receipt fields are not displayed.
 
+The receipt card has a header bar (Idemcore mark, title, status chip), a summary (result, date, reference digest with
+an inline copy button), a collapsible drawer with the cryptographic hashes, and a footer with the self-verify
+instructions and a **Copy receipt JSON** button. While a check runs, the card shows the running-bits loader.
+
 ## Install
 
 ```sh
@@ -79,6 +83,9 @@ React example: `<idemcore-badge ref={(el) => el && (el.receipt = receipt)} />`.
 
 Element-specific: `<idemcore-badge state="verified|not_verified|could_not_check">` shows a known state without
 checking. `<idemcore-verify-button mode="local|link">` (default `local`).
+`<idemcore-receipt expanded>` (boolean attribute, also the `expanded` property) opens the cryptographic hash
+drawer by default; without it the card is compact and shows the result, the date and the reference digest, with the
+hashes one click away under **Show cryptographic hashes (n)**.
 
 Methods and events: `el.verify()` runs the check and resolves with the result; `el.verdict` holds the last result;
 each check fires `idemcore-verdict` (bubbles, composed) with the result in `event.detail`.
@@ -99,16 +106,49 @@ verdicts must match and every tampered copy must FAIL.
 
 ## Theming
 
-Set CSS custom properties on the element or any ancestor:
+Set CSS custom properties on the element or any ancestor. Custom properties inherit into the shadow DOM, so they
+work from any host stylesheet:
 
 ```css
-idemcore-receipt { --idemcore-btn-bg: #1f3a8a; --idemcore-btn-fg: #ffffff; --idemcore-font: Inter, sans-serif; }
+idemcore-receipt {
+  --idemcore-accent: #1f3a8a;       /* mark, hover accents */
+  --idemcore-btn-bg: #1f3a8a;       /* primary button */
+  --idemcore-btn-fg: #ffffff;
+  --idemcore-radius: 8px;           /* card corners */
+  --idemcore-font: Inter, sans-serif;
+}
 ```
 
-Properties: `--idemcore-bg`, `-fg`, `-muted`, `-border`, `-ok-fg`, `-ok-bg`, `-fail-fg`, `-fail-bg`, `-unk-fg`,
-`-unk-bg`, `-btn-bg`, `-btn-fg`, `-link`, `-focus`, `-bits` (loader squares), `-font`, `-font-size`, `-mono`.
-Parts for `::part()`: `card`, `badge`, `button`, `result`. The default light and dark tokens meet WCAG AA contrast
-(checked in `test/contrast.test.mjs`). If you override colors, keep text at 4.5:1 or more.
+| Property | What it controls | Light default | Dark default |
+| --- | --- | --- | --- |
+| `--idemcore-bg` | Card and component background | `#ffffff` | `#141414` |
+| `--idemcore-surface` | Header bar, footer, hash drawer background | `#fafaf9` | `#1b1b1b` |
+| `--idemcore-surface-border` | Dividers between header, body and footer | `#eeedeb` | `#262626` |
+| `--idemcore-code-bg` | Background behind shortened hashes | `#f5f5f4` | `#1f1f1f` |
+| `--idemcore-fg` | Main text | `#1c1917` | `#f5f5f4` |
+| `--idemcore-muted` | Labels, footer text, copy buttons | `#57534e` | `#a8a29e` |
+| `--idemcore-border` | Card and control borders | `#e7e5e4` | `#2e2e2e` |
+| `--idemcore-accent` | Idemcore mark and hover accents | `#c2410c` | `#fb923c` |
+| `--idemcore-btn-bg` / `--idemcore-btn-fg` | Primary button | `#c2410c` / `#ffffff` | `#fb923c` / `#1c1917` |
+| `--idemcore-btn-hover` | Primary button hover | `#9a3412` | `#fdba74` |
+| `--idemcore-link` | Self-verify link | `#c2410c` | `#fb923c` |
+| `--idemcore-focus` | Focus ring | `#c2410c` | `#fb923c` |
+| `--idemcore-bits` | Running-bits loader squares | `#ea580c` | `#ff8a3d` |
+| `--idemcore-ok-fg` / `--idemcore-ok-bg` | Verified / PASS | `#0b6b2e` / `#eaf6ee` | `#7ee2a8` / `#0f2a1a` |
+| `--idemcore-fail-fg` / `--idemcore-fail-bg` | Not verified / FAIL | `#a8231b` / `#fdecea` | `#ff9b91` / `#3a1310` |
+| `--idemcore-unk-fg` / `--idemcore-unk-bg` | Could not check | `#4a4a4a` / `#f1f1f0` | `#d6d6d6` / `#2a2a2a` |
+| `--idemcore-radius` | Card corner radius | `12px` | `12px` |
+| `--idemcore-radius-sm` | Button corner radius | `7px` | `7px` |
+| `--idemcore-shadow` | Card shadow | subtle | subtle |
+| `--idemcore-card-width` | Maximum card width | `640px` | `640px` |
+| `--idemcore-font` / `--idemcore-font-size` / `--idemcore-mono` | Type | system UI / 14px / system mono | same |
+
+Parts for `::part()`: `card`, `header`, `hashes`, `badge`, `button`, `result`. The default light and dark tokens meet
+WCAG AA contrast (checked in `test/contrast.test.mjs`). If you override colors, keep text at 4.5:1 or more.
+
+The preview page in `demo/` (run `npm run build && python3 -m http.server`, then open `/demo/`) has segmented
+controls for theme, language and compact/expanded cards, plus copyable HTML and React snippets. Query parameters:
+`?theme=light|dark`, `?locale=en|vi`, `?expanded=1`.
 
 ## Accessibility
 
